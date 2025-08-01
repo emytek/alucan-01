@@ -453,6 +453,16 @@ export interface ProductResponse {
     billTo_Line4: string;
   }
   
+  // Adjust this to match your backend's exact response structure
+interface ApiPostResponse<T> {
+    isSuccess: boolean;
+    message?: string;
+    errorMessage?: string[];
+    jToken?: {
+      Data: T;
+    };
+    status?: boolean;
+  }
   
   
   export const createSalesHeader = async (payload: SalesHeaderCreatePayload[], authHeader: { Authorization: string }) => {
@@ -521,6 +531,78 @@ export const getCustomerByNameOrId = async (search: string, authHeader: { Author
       throw error;
     }
   };
+
+  export const finishSales = async (salesHeaderID: string, userID: string, authHeader: { Authorization: string }) => {
+    try {
+      const response = await axiosInstance.post<ApiPostResponse<any>>(
+        '/api/v1/sales/finish-sales',
+        null, // No request body for this endpoint
+        {
+          headers: authHeader,
+          params: { salesHeaderID, userID } // URL parameters are now correctly passed here
+        }
+      );
+      // The API might return different keys, but we map it to the desired structure.
+      return {
+        status: response.data.isSuccess || false,
+        message: response.data.message || 'Sales status updated to Finished.',
+      };
+    } catch (error) {
+      console.error('Error finishing sales:', error);
+      // Return a consistent error structure
+      return { status: false, message: 'Failed to finish sales due to an error.' };
+    }
+  };
+  
+  /**
+   * Approves the sales using URL parameters.
+   * @param salesHeaderID - The ID of the sales header.
+   * @param userID - The ID of the user performing the action.
+   * @param authHeader - The authorization header.
+   */
+  export const approveSales = async (salesHeaderID: string, userID: string, authHeader: { Authorization: string }) => {
+    try {
+      const response = await axiosInstance.post<ApiPostResponse<any>>(
+        '/api/v1/sales/approve-sales',
+        null, // No request body for this endpoint
+        {
+          headers: authHeader,
+          params: { salesHeaderID, userID } // URL parameters are now correctly passed here
+        }
+      );
+      return {
+        status: response.data.isSuccess || false,
+        message: response.data.message || 'Sales approved successfully.',
+      };
+    } catch (error) {
+      console.error('Error approving sales:', error);
+      return { status: false, message: 'Failed to approve sales due to an error.' };
+    }
+  };
+  
+  /**
+   * Posts the sales using a list of salesHeaderIDs in the request body.
+   * @param salesHeaderIDs - An array of sales header IDs to post.
+   * @param authHeader - The authorization header.
+   */
+  export const postSales = async (salesHeaderIDs: string[], authHeader: { Authorization: string }) => {
+    try {
+      const response = await axiosInstance.post<ApiPostResponse<any>>(
+        '/api/v1/sales/post-sales',
+        salesHeaderIDs, // Correctly sending the array of IDs in the body
+        { headers: authHeader }
+      );
+      return {
+        status: response.data.isSuccess || false,
+        message: response.data.message || 'Sales posted successfully.',
+      };
+    } catch (error) {
+      console.error('Error posting sales:', error);
+      return { status: false, message: 'Failed to post sales due to an error.' };
+    }
+  };
+  
+  
   
 
   
