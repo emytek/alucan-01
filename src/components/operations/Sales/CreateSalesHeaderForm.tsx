@@ -117,7 +117,7 @@ const CreateSalesHeaderForm: React.FC<CreateSalesHeaderFormProps> = ({ onSalesHe
       const response = await addSalesHeader(payload, authHeader);
 
       if (response && response[0]?.isSuccess) {
-        toast.success(response[0].message || 'Sales header created successfully!', { duration: 3000 });
+        toast.success(response[0].message || 'delivery created successfully!', { duration: 3000 });
         
         // --- CRITICAL CHANGE HERE (Simplified) ---
         const finalSalesOrderId = data.SAPSalesOrderID; // Directly use the user's input

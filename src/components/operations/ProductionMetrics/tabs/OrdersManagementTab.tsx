@@ -896,9 +896,9 @@ import { toast, Toaster } from 'sonner';
 
 import { ProductionOrderHeader, OrdersFilterState, ExportType, ExportFormat, ProductionDetail } from '../../../../types/production/order'; // Adjust path
 import { formatDate, formatDateTime, getRestrictedStatusColor, exportToCsv, exportToXlsx } from '../../../../utils/helpers'; // NEW/UPDATED
-import useDebounce from '../../../../hooks/useDebounce';
+import useDebounce from '../../../../hooks/common/useDebounce';
 import axiosInstance from '../../../../api/axiosInstance';
-import { useAuth } from '../../../../hooks/useAuth';
+import { useAuth } from '../../../../hooks/auth/useAuth';
 import Loader from '../../../ui/loader/Loader';
 import Button from '../../../ui/button/Button';
 import ProdButton from '../../../ui/button/ProdBtn';

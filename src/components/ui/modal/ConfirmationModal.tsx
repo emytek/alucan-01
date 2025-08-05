@@ -605,3 +605,68 @@ export const PostToSAPModal = ({
     </AnimatePresence>
   );
 };
+
+interface ConfirmationQuantityModalProps {
+  show: boolean;
+  message: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+export const ConfirmationQuantityModal: React.FC<ConfirmationQuantityModalProps> = ({
+  show,
+  message,
+  onConfirm,
+  onCancel,
+}) => {
+  return (
+    <AnimatePresence>
+      {show && (
+        <>
+          {/* Overlay */}
+          <motion.div
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          />
+
+          {/* Centered Modal */}
+          <motion.div
+            className="fixed inset-0 z-50 flex items-center justify-center px-4"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 200, damping: 20 }}
+          >
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full p-6">
+              <div className="flex items-start gap-3">
+                <MdWarningAmber className="text-3xl mt-1 shrink-0 text-yellow-500 dark:text-yellow-400" />
+                <div className="flex-1">
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Warning</h3>
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {message}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  onClick={onCancel}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={onConfirm}
+                  className="px-4 py-2 text-sm font-medium text-white bg-brand-500 rounded-md hover:bg-brand-600 transition-colors duration-200"
+                >
+                  Continue
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};

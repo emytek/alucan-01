@@ -29,7 +29,7 @@ import Alert, { AlertProps } from "../../../ui/alert/Alert";
 import { motion, AnimatePresence } from "framer-motion";
 import axiosInstance from "../../../../api/axiosInstance";
 import { FiPlus } from "react-icons/fi";
-import { useOrderNumber } from "../../../../hooks/useOrderNumber";
+import { useOrderNumber } from "../../../../hooks/production/useOrderNumber";
 import { useUserAuth } from "../../../../context/auth/AuthContext";
 import {
   ConfirmationApprovalModal,
@@ -48,8 +48,8 @@ import {
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import { format, parseISO } from "date-fns";
-import { useAuth } from "../../../../hooks/useAuth";
-import { isOrderFinalized } from "../../../../hooks/finishedState";
+import { useAuth } from "../../../../hooks/auth/useAuth";
+import { isOrderFinalized } from "../../../../hooks/production/finishedState";
 import Loader from "../../../ui/loader/Loader";
 import { getSalesOrderStatus } from "../../../../utils/productionStatus";
 import DynamicSalesButton from "../../../ui/button/DynamicBtn";

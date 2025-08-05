@@ -13,7 +13,7 @@ import {
   FaScroll,
 } from "react-icons/fa";
 import { toast, Toaster } from "sonner";
-import { useAuth } from "../../../hooks/useAuth";
+import { useAuth } from "../../../hooks/auth/useAuth";
 import axiosInstance from "../../../api/axiosInstance";
 import Button from "../../ui/button/Button";
 import { formatDate, formatDateTime } from "../../../utils/idStockTime";

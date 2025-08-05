@@ -313,7 +313,7 @@ const SalesModulePage: React.FC = () => {
     setCreatedSalesHeaderId(null); 
     setSalesStage('lookup_pickslip'); // Transition to showing the lookup modal
     setShowPickslipLookupModal(true); // Open the modal
-    toast.info('Starting new Sales Transaction. Please look up a Pickslip.', { duration: 2000 });
+    toast.info('Starting new Delivery. Please look up a Pickslip.', { duration: 2000 });
   }, [resetPickslipFlow, setSelectedPickslipData, setCreatedSalesHeaderId, setSalesStage]);
 
 
@@ -323,7 +323,7 @@ const SalesModulePage: React.FC = () => {
     setTimeout(() => {
       setShowLoaderAfterHeader(false);
       setSalesStage('create_sales_header');
-      toast.success('Pickslip found! Proceeding to create Sales Header.', { duration: 2000 });
+      toast.success('Pickslip found! Proceeding to create Delivery.', { duration: 2000 });
     }, 2000);
   };
 
@@ -341,7 +341,7 @@ const SalesModulePage: React.FC = () => {
     setTimeout(() => {
       setShowLoaderAfterHeader(false);
       setSalesStage('add_sales_details'); 
-      toast.success(`Sales Header ${salesId} created. Proceeding to Sales Details.`, { duration: 3000 });
+      toast.success(`Delivery created. Proceeding to Delivery Details.`);
     }, 2000);
   };
 
@@ -350,7 +350,7 @@ const SalesModulePage: React.FC = () => {
     setTimeout(() => {
       setShowLoaderAfterHeader(false);
       setSalesStage('completed_sales_flow'); 
-      toast.success(`All Sales Details for Sales Header ${createdSalesHeaderId} successfully added!`, { duration: 5000 });
+      toast.success(`All Delivery Details successfully added!`, { duration: 5000 });
     }, 2000);
   };
 
@@ -359,7 +359,7 @@ const SalesModulePage: React.FC = () => {
       case 'lookup_pickslip':
         resetPickslipFlow();
         setSalesStage('initial');
-        toast.info('Sales transaction cancelled. Returned to initial view.', { duration: 2000 });
+        toast.info('Delivery transaction cancelled. Returned to initial view.', { duration: 2000 });
         break;
       case 'create_sales_header':
         setCreatedSalesHeaderId(null); 
@@ -369,12 +369,12 @@ const SalesModulePage: React.FC = () => {
         break;
       case 'add_sales_details':
         setSalesStage('create_sales_header');
-        toast.info('Returned to Sales Header creation.', { duration: 2000 });
+        toast.info('Returned to Delivery creation.', { duration: 2000 });
         break;
       case 'completed_sales_flow':
         resetPickslipFlow(); 
         setSalesStage('initial'); 
-        toast.info('Sales flow reset to start fresh.', { duration: 2000 });
+        toast.info('Delivery flow reset to start fresh.', { duration: 2000 });
         break;
       default:
         resetPickslipFlow();
@@ -417,7 +417,7 @@ const SalesModulePage: React.FC = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <Loader message={showLoaderAfterHeader ? "Loading next stage..." : "Loading Sales Records..."} />
+            <Loader message={showLoaderAfterHeader ? "Loading next stage..." : "Loading Delivery Records..."} />
           </motion.div>
         ) : (
           <>
@@ -439,18 +439,18 @@ const SalesModulePage: React.FC = () => {
                   />
                 ) : errorAllSales ? (
                   <div className="text-center p-8 bg-red-100 dark:bg-red-900 rounded-xl shadow-lg border border-red-300 dark:border-red-700 text-red-800 dark:text-red-200 max-w-2xl mx-auto">
-                    <h2 className="text-2xl font-bold mb-4">Failed to Load Sales Records</h2>
+                    <h2 className="text-2xl font-bold mb-4">Failed to Load Delivery Records</h2>
                     <p className="mb-4">{errorAllSales}</p>
                     <Button onClick={handleStartNewSales} variant="primary">
-                      Create New Sales Instead
+                      Create New Delivery Instead
                     </Button>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center min-h-[40vh] bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8">
                     <FaBoxes size={64} className="text-gray-400 dark:text-gray-600 mb-6" />
-                    <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4">No Sales Records Found</h2>
+                    <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-200 mb-4">No Delivery Records Found</h2>
                     <p className="text-gray-600 dark:text-gray-400 mb-6 text-center">
-                      It looks like there are no sales records yet. Start by creating a new one!
+                      It looks like there are no delivery records yet. Start by creating a new one!
                     </p>
                     <Button 
                       onClick={handleStartNewSales} 
@@ -458,7 +458,7 @@ const SalesModulePage: React.FC = () => {
                       className="px-8 py-4 text-xl rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
                       icon={<FaPlusCircle className="mr-3" />}
                     >
-                      Create New Sales
+                      Create New Delivery
                     </Button>
                   </div>
                 )}

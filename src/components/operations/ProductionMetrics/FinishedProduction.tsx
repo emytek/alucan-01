@@ -11,7 +11,7 @@ import { formatDate, formatDateTime } from "../../../utils/idStockTime";
 import { getRestrictedStatusColor } from "../../../utils/OrderMgtUtils";
 import axiosInstance from "../../../api/axiosInstance";
 import Loader from "../../ui/loader/Loader";
-import { useAuth } from "../../../hooks/useAuth";
+import { useAuth } from "../../../hooks/auth/useAuth";
 import { ProductionOrderHeader } from "../../../types/production/order";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;

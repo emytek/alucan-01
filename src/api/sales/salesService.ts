@@ -242,6 +242,7 @@ export interface PickslipHeaderPascalCase {
 export interface PickslipHeaderCamelCase {
     pickslipHeaderID: string;
     customerNumber: number | null; 
+    customerName: string | null; 
     pickslipNumber: number;
     pickslipDate: string;
     pickslipTime: string;
@@ -320,6 +321,7 @@ export interface SalesHeaderResponseCamelCase {
     sapInvoiceID: string | null;
     salesDate: string;
     customerID: string;
+    customerName: string;
     totalAmount: number;
     sapQuantity: number;
     promisedDeliveryDate: string | null;
@@ -340,6 +342,16 @@ export interface SalesHeaderResponseCamelCase {
     isPosted: boolean;
     salesDetails: SalesDetailPayload[]; // Assuming this is the same as the payload type
 }
+
+export interface OptionalAdditionalItem {
+    ProductId: string;
+    ProductNumber: string;
+    ProductDescription: string;
+    ProductQuanitiy: number;
+    UOM: string;
+}
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
   // Fetch all pickslip headers: returns ApiResponse where jToken contains PickslipHeaderPascalCase[]
   export const getAllPickslips = async (authHeader: { Authorization: string }) => {
@@ -601,6 +613,34 @@ export const getCustomerByNameOrId = async (search: string, authHeader: { Author
       return { status: false, message: 'Failed to post sales due to an error.' };
     }
   };
+  
+  export const getOptionalAdditionalItems = async (authHeader: { Authorization: string }) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/v1/sales/get-optional-additional-items`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeader,
+        },
+      });
+  
+      // Check if the response was successful
+      if (!response.ok) {
+        const errorData = await response.json();
+        const errorMessage =
+          errorData.message || `Failed to fetch optional additional items with status: ${response.status}`;
+        throw new Error(errorMessage);
+      }
+  
+      // Parse and return the JSON response
+      return await response.json();
+    } catch (error) {
+      console.error('Error in getOptionalAdditionalItems:', error);
+      // Re-throw the error for the calling component to handle (e.g., show a toast message)
+      throw error;
+    }
+  };
+  
   
   
   

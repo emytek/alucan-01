@@ -25,9 +25,9 @@ export default function AuthLayout({
                   alt="Logo"
                 />
               </Link>
-              <p className="text-center text-gray-400 dark:text-white/60">
+              {/* <p className="text-center text-gray-400 dark:text-white/60">
                Alucan Packaging Limited
-              </p>
+              </p> */}
             </div>
           </div>
         </div>

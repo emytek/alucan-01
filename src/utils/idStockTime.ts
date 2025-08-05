@@ -33,7 +33,12 @@ export const formattedTime = (): string => {
     return `${year}${month}${day}${hours}${minutes}${seconds}${milliseconds}${nanoseconds}`;
   };
   
-  export const getFormattedIdentifiedStockID = (): string => { // Renamed to getFormattedIdentifiedStockID
+  // export const getFormattedIdentifiedStockID = (): string => { // Renamed to getFormattedIdentifiedStockID
+  //   const time = formattedTime();
+  //   const result: string = `${time.slice(0, Math.min(time.length, 20))}`;
+  //   return result;
+  // };
+  export const getFormattedIdentifiedStockID = (): string => {
     const time = formattedTime();
     const result: string = `${time.slice(0, Math.min(time.length, 20))}`;
     return result;

@@ -25,6 +25,7 @@ export interface ProductionOrder {
   ProductionDate: string;
   UoMQuantityPallet: number;
   QuantityUnitCode: string;
+  QuantityUnitCodeText: string;
   isFinished: boolean;
   isApproved: boolean;
   IsPosted: boolean;

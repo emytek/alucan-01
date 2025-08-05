@@ -1,5 +1,5 @@
-// import React, { useEffect, useRef } from 'react';
-// import JsBarcode from 'jsbarcode';
+import React, { useEffect, useRef, useMemo } from 'react';
+import JsBarcode from 'jsbarcode';
 
 // interface PrintDisplayProps {
 //   stockIdToPrint: string | null;
@@ -12,27 +12,50 @@
 //   stockIdToPrint,
 //   completedQuantityToPrint,
 //   productDescriptionToPrint,
-//   orderNo
+//   orderNo,
 // }) => {
-//   const svgRef = useRef < SVGSVGElement | null > (null);
+//   const svgRef = useRef<SVGSVGElement | null>(null);
+
+//   /**
+//    * Processes the stock ID to ensure a 12-digit numeric string for barcode generation.
+//    * This memoized value prevents unnecessary recalculations.
+//    */
+//   const barcodeValue = useMemo(() => {
+//     if (!stockIdToPrint) {
+//       return null;
+//     }
+//     // Remove non-numeric characters and slice to the first 12 digits.
+//     const numericValue = stockIdToPrint.replace(/\D/g, '');
+    
+//     // Ensure we use exactly 12 digits. If the input is less than 12, this will result 
+//     // in a shorter string, but based on the requirement, we are aiming for the first 12.
+//     // If a consistent 12-digit input is guaranteed, .slice(0, 12) is appropriate.
+//     // If the input might be shorter, padding might be required, but we adhere to the original logic
+//     // of slicing to 12 digits.
+//     return numericValue.slice(0, 12);
+//   }, [stockIdToPrint]);
 
 //   useEffect(() => {
-//     if (stockIdToPrint && svgRef.current) {
-//       const numericValue = stockIdToPrint.replace(/\D/g, '').slice(0, 12);
-
-//       JsBarcode(svgRef.current, numericValue, {
-//         format: 'EAN13',
+//     // We only proceed if both the SVG reference is ready and we have a 12-digit barcode value.
+//     if (barcodeValue && svgRef.current) {
+      
+//       // Use CODE128 instead of EAN13. 
+//       // CODE128 is suitable for variable length strings (like a 12-digit ID) 
+//       // and displays all characters directly below the barcode lines.
+//       JsBarcode(svgRef.current, barcodeValue, {
+//         format: 'CODE128',
 //         lineColor: '#000000',
 //         background: '#ffffff',
 //         width: 2,
 //         height: 90, 
-//         displayValue: true,
-//         textMargin: 6, 
-//         fontSize: 18, 
+//         displayValue: true, // Ensure the numeric value is displayed
+//         textMargin: 6,      // Spacing between the barcode and the text
+//         fontSize: 18,       // Font size for the displayed value
 //       });
 //     }
-//   }, [stockIdToPrint]);
+//   }, [barcodeValue]);
 
+//   // If there is no valid stock ID for the main display, render nothing.
 //   if (!stockIdToPrint) return null;
 
 //   return (
@@ -72,13 +95,21 @@
 
 //         {/* Barcode Section */}
 //         <div className="flex flex-col items-center justify-center mb-4 w-full">
-//           <svg ref={svgRef} className="w-52 h-auto print:w-full" />
+//           {/* We check if barcodeValue exists before rendering the SVG element */}
+//           {barcodeValue ? (
+//             <svg ref={svgRef} className="w-52 h-auto print:w-full" />
+//           ) : (
+//             <div className="text-center text-red-500">
+//               Invalid Stock ID for Barcode Generation (Not 12 digits).
+//             </div>
+//           )}
+          
 //           <div className="text-center mt-3 print:text-black">
 //             <strong className="text-gray-600 text-base print:text-black">
 //               Batch ID:
 //             </strong>{' '}
 //             <span className="text-lg font-semibold text-green-600 print:text-black">
-//               {stockIdToPrint}
+//               {stockIdToPrint} 
 //             </span>
 //           </div>
 //         </div>
@@ -109,12 +140,6 @@
 // export default PrintDisplay;
 
 
-
-
-
-import React, { useEffect, useRef, useMemo } from 'react';
-import JsBarcode from 'jsbarcode';
-
 interface PrintDisplayProps {
   stockIdToPrint: string | null;
   completedQuantityToPrint: number | null;
@@ -131,45 +156,38 @@ const PrintDisplay: React.FC<PrintDisplayProps> = ({
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   /**
-   * Processes the stock ID to ensure a 12-digit numeric string for barcode generation.
+   * Processes the stock ID to ensure a numeric string for barcode generation.
    * This memoized value prevents unnecessary recalculations.
    */
   const barcodeValue = useMemo(() => {
     if (!stockIdToPrint) {
       return null;
     }
-    // Remove non-numeric characters and slice to the first 12 digits.
+
+    // Remove non-numeric characters and return full value
     const numericValue = stockIdToPrint.replace(/\D/g, '');
-    
-    // Ensure we use exactly 12 digits. If the input is less than 12, this will result 
-    // in a shorter string, but based on the requirement, we are aiming for the first 12.
-    // If a consistent 12-digit input is guaranteed, .slice(0, 12) is appropriate.
-    // If the input might be shorter, padding might be required, but we adhere to the original logic
-    // of slicing to 12 digits.
-    return numericValue.slice(0, 12);
+
+    // If needed, you can pad to ensure exactly 20 digits
+    // return numericValue.padStart(20, '0');
+
+    return numericValue;
   }, [stockIdToPrint]);
 
   useEffect(() => {
-    // We only proceed if both the SVG reference is ready and we have a 12-digit barcode value.
     if (barcodeValue && svgRef.current) {
-      
-      // Use CODE128 instead of EAN13. 
-      // CODE128 is suitable for variable length strings (like a 12-digit ID) 
-      // and displays all characters directly below the barcode lines.
       JsBarcode(svgRef.current, barcodeValue, {
         format: 'CODE128',
         lineColor: '#000000',
         background: '#ffffff',
-        width: 2,
-        height: 90, 
-        displayValue: true, // Ensure the numeric value is displayed
-        textMargin: 6,      // Spacing between the barcode and the text
-        fontSize: 18,       // Font size for the displayed value
+        width: 1.5, // Narrower bars for long barcode
+        height: 90,
+        displayValue: true,
+        textMargin: 6,
+        fontSize: 16,
       });
     }
   }, [barcodeValue]);
 
-  // If there is no valid stock ID for the main display, render nothing.
   if (!stockIdToPrint) return null;
 
   return (
@@ -209,21 +227,20 @@ const PrintDisplay: React.FC<PrintDisplayProps> = ({
 
         {/* Barcode Section */}
         <div className="flex flex-col items-center justify-center mb-4 w-full">
-          {/* We check if barcodeValue exists before rendering the SVG element */}
           {barcodeValue ? (
-            <svg ref={svgRef} className="w-52 h-auto print:w-full" />
+            <svg ref={svgRef} className="w-60 h-auto print:w-full" />
           ) : (
             <div className="text-center text-red-500">
-              Invalid Stock ID for Barcode Generation (Not 12 digits).
+              Invalid Stock ID for Barcode Generation.
             </div>
           )}
-          
+
           <div className="text-center mt-3 print:text-black">
             <strong className="text-gray-600 text-base print:text-black">
               Batch ID:
             </strong>{' '}
-            <span className="text-lg font-semibold text-green-600 print:text-black">
-              {stockIdToPrint} 
+            <span className="text-lg font-semibold text-green-600 break-words print:text-black">
+              {stockIdToPrint}
             </span>
           </div>
         </div>

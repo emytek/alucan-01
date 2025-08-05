@@ -1,8 +1,6 @@
-// // src/context/ProductContext.tsx
 // import React, { createContext, useState, useContext, useCallback, ReactNode, useMemo } from 'react';
 // import { toast } from 'sonner';
 
-// // 1. Define the shape of your context data
 // interface ProductContextType {
 //   selectedProductId: string | null;
 //   setSelectedProductId: (productId: string | null) => void;
@@ -13,13 +11,11 @@
 //   clearNumberOfPacks: () => void; // New: clearer for number of packs
 // }
 
-// // 2. Create the Context with a default undefined value
 // const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
-// // 3. Create a Provider component
 // export const ProductProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 //   const [selectedProductId, setSelectedProductIdState] = useState<string | null>(null);
-//   const [numberOfPacks, setNumberOfPacksState] = useState<number | null>(null); // New state for numberOfPacks
+//   const [numberOfPacks, setNumberOfPacksState] = useState<number | null>(null);
 
 //   const setSelectedProductId = useCallback((productId: string | null) => {
 //     setSelectedProductIdState(productId);
@@ -35,7 +31,6 @@
 //     toast.info('Product ID cleared globally.', { duration: 2000 });
 //   }, []);
 
-//   // New: Memoized setter for numberOfPacks
 //   const setNumberOfPacks = useCallback((packs: number | null) => {
 //     setNumberOfPacksState(packs);
 //     if (packs !== null) {
@@ -45,20 +40,18 @@
 //     }
 //   }, []);
 
-//   // New: Memoized clearer for numberOfPacks
 //   const clearNumberOfPacks = useCallback(() => {
 //     setNumberOfPacksState(null);
 //     toast.info('Number of Packs cleared globally.', { duration: 2000 });
 //   }, []);
 
-//   // Memoize the context value to prevent unnecessary re-renders of consumers
 //   const contextValue = useMemo(() => ({
 //     selectedProductId,
 //     setSelectedProductId,
 //     clearSelectedProductId,
-//     numberOfPacks, // Include new state
-//     setNumberOfPacks, // Include new setter
-//     clearNumberOfPacks, // Include new clearer
+//     numberOfPacks,
+//     setNumberOfPacks,
+//     clearNumberOfPacks,
 //   }), [
 //     selectedProductId,
 //     setSelectedProductId,
@@ -75,7 +68,6 @@
 //   );
 // };
 
-// // 4. Create a custom hook for easy consumption
 // export const useProductContext = () => {
 //   const context = useContext(ProductContext);
 //   if (context === undefined) {
@@ -85,69 +77,86 @@
 // };
 
 
-
-// src/context/ProductContext.tsx
+// ProductContext.ts
 import React, { createContext, useState, useContext, useCallback, ReactNode, useMemo } from 'react';
-import { toast } from 'sonner';
+
+interface ProductDetails {
+  productID: string;
+  productDescription: string;
+  uom: string;
+  quantityPerPallet: number;
+}
 
 interface ProductContextType {
-  selectedProductId: string | null;
-  setSelectedProductId: (productId: string | null) => void;
-  clearSelectedProductId: () => void;
-  
-  numberOfPacks: number | null; // New: to store number of packs
-  setNumberOfPacks: (packs: number | null) => void; // New: setter for number of packs
-  clearNumberOfPacks: () => void; // New: clearer for number of packs
+  selectedProductDetails: ProductDetails | null;
+  setSelectedProductDetails: (details: ProductDetails | null) => void;
+  clearSelectedProductDetails: () => void;
+
+  numberOfPacks: number | null;
+  setNumberOfPacks: (packs: number | null) => void;
+  clearNumberOfPacks: () => void;
+
+  // NEW: Add the reset function to the interface
+  resetProductContext: () => void;
 }
 
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
 
 export const ProductProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [selectedProductId, setSelectedProductIdState] = useState<string | null>(null);
+  const [selectedProductDetails, setSelectedProductDetailsState] = useState<ProductDetails | null>(null);
   const [numberOfPacks, setNumberOfPacksState] = useState<number | null>(null);
 
-  const setSelectedProductId = useCallback((productId: string | null) => {
-    setSelectedProductIdState(productId);
-    if (productId) {
-      toast.info(`Product ID selected globally: ${productId}`, { duration: 2000 });
-    } else {
-      toast.info('Product ID cleared globally.', { duration: 2000 });
-    }
+  const setSelectedProductDetails = useCallback((details: ProductDetails | null) => {
+    setSelectedProductDetailsState(details);
+    // if (details) {
+    //   toast.info(`Product selected: ${details.productID} - ${details.productDescription}`, { duration: 2000 });
+    // } else {
+    //   toast.info('Product details cleared globally.', { duration: 2000 });
+    // }
   }, []);
 
-  const clearSelectedProductId = useCallback(() => {
-    setSelectedProductIdState(null);
-    toast.info('Product ID cleared globally.', { duration: 2000 });
+  const clearSelectedProductDetails = useCallback(() => {
+    setSelectedProductDetailsState(null);
+    // toast.info('Product details cleared globally.', { duration: 2000 });
   }, []);
 
   const setNumberOfPacks = useCallback((packs: number | null) => {
     setNumberOfPacksState(packs);
-    if (packs !== null) {
-      toast.info(`Number of Packs set globally: ${packs}`, { duration: 2000 });
-    } else {
-      toast.info('Number of Packs cleared globally.', { duration: 2000 });
-    }
+    // if (packs !== null) {
+    //   toast.info(`Number of Packs set globally: ${packs}`, { duration: 2000 });
+    // } else {
+    //   toast.info('Number of Packs cleared globally.', { duration: 2000 });
+    // }
   }, []);
 
   const clearNumberOfPacks = useCallback(() => {
     setNumberOfPacksState(null);
-    toast.info('Number of Packs cleared globally.', { duration: 2000 });
+    //toast.info('Number of Packs cleared globally.', { duration: 2000 });
   }, []);
 
+  // NEW: Implement the reset function
+  const resetProductContext = useCallback(() => {
+    clearSelectedProductDetails(); // Calls the individual clear function
+    clearNumberOfPacks();         // Calls the individual clear function
+    //toast.info('Product context fully reset.', { duration: 2000 });
+  }, [clearSelectedProductDetails, clearNumberOfPacks]); // Dependencies for useCallback
+
   const contextValue = useMemo(() => ({
-    selectedProductId,
-    setSelectedProductId,
-    clearSelectedProductId,
+    selectedProductDetails,
+    setSelectedProductDetails,
+    clearSelectedProductDetails,
     numberOfPacks,
     setNumberOfPacks,
     clearNumberOfPacks,
+    resetProductContext, // NEW: Include in the context value
   }), [
-    selectedProductId,
-    setSelectedProductId,
-    clearSelectedProductId,
+    selectedProductDetails,
+    setSelectedProductDetails,
+    clearSelectedProductDetails,
     numberOfPacks,
     setNumberOfPacks,
     clearNumberOfPacks,
+    resetProductContext, // NEW: Add to dependencies
   ]);
 
   return (

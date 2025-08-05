@@ -17,7 +17,7 @@ export interface ProductionDetail {
 }
 
 export interface ProductionOrderHeader {
-    ProductionHeaderID: string;
+  ProductionHeaderID: string;
   SAPProductionOrderID: string;
   SAPProductionOrderObjectID: string;
   SAPProductionProposalID: string;

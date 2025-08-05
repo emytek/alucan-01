@@ -172,7 +172,7 @@ export interface PickslipDetailItemPayload {
   productID: string;
   identifiedStockID: string;
   quantity: number;
-  uom: 'EA' | 'TH'; // Or whatever your UOM types are
+  uom: string; 
 }
 
 // Define the structure of the main pickslip object within the payload array

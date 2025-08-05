@@ -1,4 +1,4 @@
-import useInstallPrompt from "../hooks/useInstallPrompt";
+import useInstallPrompt from "../hooks/common/useInstallPrompt";
 
 export default function SidebarWidget() {
   const { showInstallPrompt } = useInstallPrompt();
@@ -21,17 +21,17 @@ export default function SidebarWidget() {
         onClick={showInstallPrompt}
         className="flex items-center justify-center p-3 font-medium text-white rounded-lg bg-red-500 text-theme-sm hover:bg-brand-600"
       >
-        Install Bevcan v1
+        Install Alucan v1
       </a>
       {/* )} */}
-      <a
+      {/* <a
         href="https://tailadmin.com/pricing"
         target="_blank"
         rel="nofollow"
         className="flex items-center justify-center p-3 font-medium text-white rounded-lg bg-black-500 text-theme-sm hover:bg-brand-600"
       >
         Purchase Plan
-      </a>
+      </a> */}
       </div>
     </div>
   );

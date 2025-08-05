@@ -13,7 +13,7 @@ import FilterSidebar from '../../../ui/filter/FilterSidebar';
 
 import { ConfirmationModal, ViewOrderModal } from '../../../ui/modal/ConfirmationModal'; // Reusing existing modals
 import { formatDate, formatDateTime, getRestrictedStatusColor } from '../../../../utils/ApprovedMgtUtils'
-import useApprovedOrders, { ProductionDetail, ProductionOrderHeader } from '../../../../hooks/useApprovedOrders';
+import useApprovedOrders, { ProductionDetail, ProductionOrderHeader } from '../../../../hooks/production/useApprovedOrders';
 import axiosInstance from '../../../../api/axiosInstance';
 
 // Helper component for printing

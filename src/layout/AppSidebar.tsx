@@ -5,7 +5,6 @@ import { Link, useLocation } from "react-router";
 import {
   // CalenderIcon,
   ChevronDownIcon,
-  GridIcon,
   HorizontaLDots,
   // ListIcon,
   // PageIcon,
@@ -20,7 +19,7 @@ import {
 import { useSidebar } from "../context/SidebarContext";
 import SidebarWidget from "./SidebarWidget";
 import { BiBarcodeReader } from "react-icons/bi";
-import { useAuth } from "../hooks/useAuth";
+import { useAuth } from "../hooks/auth/useAuth";
 
 type NavItem = {
   name: string;
@@ -53,11 +52,11 @@ const AppSidebar: React.FC = () => {
   );
 
   const navItems: NavItem[] = [
-    {
-      icon: <GridIcon />,
-      name: "Dashboard",
-      subItems: [{ name: "Overview", path: "/dashboard", pro: false }],
-    },
+    // {
+    //   icon: <GridIcon />,
+    //   name: "Dashboard",
+    //   subItems: [{ name: "Overview", path: "/dashboard", pro: false }],
+    // },
     {
       icon: <LuFactory />,
       name: "Production Management",
@@ -71,7 +70,7 @@ const AppSidebar: React.FC = () => {
       subItems: [{ name: "Sales Overview", path: "/sales", pro: false },
         { name: "Pickslip Management", path: "/pickslip", pro: false },
         // { name: "Process Sales", path: "/sales-order", pro: false },
-        { name: "Process Sales", path: "/sales-delivery", pro: false },
+        { name: "Delivery Management", path: "/sales-delivery", pro: false },
       ],
     },
     {
@@ -348,19 +347,19 @@ const AppSidebar: React.FC = () => {
             <>
               <img
                 className="dark:hidden w-[45px] h-[20px] lg:w-[80px] lg:h-[40px]"
-                src="/images/logo/wyze.png"
+                src="/images/logo/alucan.png"
                 alt="Logo"
               />
               <img
                 className="hidden dark:block w-[45px] h-[20px] lg:w-[80px] lg:h-[40px]"
-                src="/images/logo/wyze.png"
+                src="/images/logo/alucan.png"
                 alt="Logo"
               />
             </>
           ) : (
             <img
               className="w-[45px] h-[20px] lg:w-[80px] lg:h-[40px]"
-              src="/images/logo/wyze.png"
+              src="/images/logo/alucan.png"
               alt="Logo"
             />
           )}

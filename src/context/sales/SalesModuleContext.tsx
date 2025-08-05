@@ -1,28 +1,37 @@
-// // src/context/SalesModuleContext.tsx (or similar path)
-// import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
-// // Define the shape of the pickslip data to be stored
+// Define the shape of the pickslip data to be stored in context (PascalCase as per context convention)
 // export interface PickslipData {
 //   PickslipHeaderID: string;
+//   CustomerNumber: number | null; // Added and marked as nullable
+//   CustomerName: string | null; 
 //   PickslipNumber: number;
-//   Quantity: number;
-//   UOM: string;
-//   QuantityPerPallet: number;
-//   NumberOfPacks: number;
-//   ProductID: string;
-//   ProductDescription: string;
-//   // Add other fields you might need to display or use from the pickslip lookup response
-//   ShipmentNumber?: string;
-//   LoadNumber?: string;
-//   OrderNumber?: string;
-//   Carrier?: string;
-//   VehicleRegNo?: string;
-//   PromisedDeliveryDate?: string;
-//   Location?: string;
-//   PickedFromLocation?: string;
-//   LotNumber?: string;
-//   PickedLotNumber?: string;
-//   ProductQuanitiy?: number; // Note: Typo in backend, might want to normalize
+//   PickslipDate: string;
+//   PickslipTime: string;
+//   ShipmentNumber: string | null; // Marked as nullable
+//   LoadNumber: string | null;     // Marked as nullable
+//   OrderNumber: string | null;    // Marked as nullable
+//   Carrier: string | null;        // Marked as nullable
+//   VehicleRegNo: string | null;   // Marked as nullable
+//   SpecialDeliveryInstructions: string | null;
+//   PromisedDeliveryDate: string;
+//   Location: string | null;       // Marked as nullable
+//   PickedFromLocation: string | null;
+//   LotNumber: string | null;
+//   PickedLotNumber: string | null;
+//   Quantity: number | null;
+//   UOM: string | null;           // Marked as nullable
+//   QuantityPerPallet: number | null;
+//   PickQuantityPerPack: number | null;
+//   NumberOfPacks: number | null; // Marked as nullable
+//   NumberOfPacksPicked: number | null;
+//   TotalQuantityPicked: number | null;
+//   ProductID: string | null;
+//   ProductDescription: string | null;
+//   // Note: pickslipDetails from API response are usually not stored directly in this top-level context data,
+//   // but fetched separately by subsequent components if needed (like CreateSalesDetailsForm)
+//   // If you *do* need to store them here, they would also need their keys in PascalCase.
+//   // Example: pickslipDetails?: Array<{ /* PascalCase properties here */ }>;
 // }
 
 // interface SalesModuleContextType {
@@ -36,7 +45,6 @@
 //   createdSalesHeaderId: string | null;
 //   setCreatedSalesHeaderId: (id: string | null) => void;
   
-//   // NEW: State for selected pickslip data
 //   selectedPickslipData: PickslipData | null;
 //   setSelectedPickslipData: (data: PickslipData | null) => void;
 // }
@@ -48,7 +56,6 @@
 //   const [createdPickslipId, setCreatedPickslipId] = useState<string | null>(null);
 //   const [showLoaderAfterHeader, setShowLoaderAfterHeader] = useState<boolean>(false);
 //   const [createdSalesHeaderId, setCreatedSalesHeaderId] = useState<string | null>(null);
-//   // NEW: State for selected pickslip data
 //   const [selectedPickslipData, setSelectedPickslipData] = useState<PickslipData | null>(null);
 
 //   const resetPickslipFlow = () => {
@@ -68,8 +75,8 @@
 //     resetPickslipFlow,
 //     createdSalesHeaderId,
 //     setCreatedSalesHeaderId,
-//     selectedPickslipData, // Provide new state
-//     setSelectedPickslipData, // Provide new state setter
+//     selectedPickslipData,
+//     setSelectedPickslipData,
 //   };
 
 //   return <SalesModuleContext.Provider value={value}>{children}</SalesModuleContext.Provider>;
@@ -84,18 +91,16 @@
 // };
 
 
-// src/context/SalesModuleContext.tsx
-import React, { createContext, useContext, useState, ReactNode } from 'react';
-
 // Define the shape of the pickslip data to be stored in context (PascalCase as per context convention)
 export interface PickslipData {
   PickslipHeaderID: string;
   CustomerNumber: number | null; // Added and marked as nullable
+  CustomerName: string | null; // ADDED: Customer Name field
   PickslipNumber: number;
   PickslipDate: string;
   PickslipTime: string;
   ShipmentNumber: string | null; // Marked as nullable
-  LoadNumber: string | null;     // Marked as nullable
+  LoadNumber: string | null;      // Marked as nullable
   OrderNumber: string | null;    // Marked as nullable
   Carrier: string | null;        // Marked as nullable
   VehicleRegNo: string | null;   // Marked as nullable
@@ -106,7 +111,7 @@ export interface PickslipData {
   LotNumber: string | null;
   PickedLotNumber: string | null;
   Quantity: number | null;
-  UOM: string | null;           // Marked as nullable
+  UOM: string | null;          // Marked as nullable
   QuantityPerPallet: number | null;
   PickQuantityPerPack: number | null;
   NumberOfPacks: number | null; // Marked as nullable
@@ -114,10 +119,6 @@ export interface PickslipData {
   TotalQuantityPicked: number | null;
   ProductID: string | null;
   ProductDescription: string | null;
-  // Note: pickslipDetails from API response are usually not stored directly in this top-level context data,
-  // but fetched separately by subsequent components if needed (like CreateSalesDetailsForm)
-  // If you *do* need to store them here, they would also need their keys in PascalCase.
-  // Example: pickslipDetails?: Array<{ /* PascalCase properties here */ }>;
 }
 
 interface SalesModuleContextType {

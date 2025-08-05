@@ -1,19 +1,19 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { toast, Toaster } from 'sonner';
-import { AnimatePresence, motion } from "framer-motion";
-import { FaBarcode, FaTimesCircle, FaPlus, FaCamera, FaSpinner, FaSave, FaInfoCircle, FaKeyboard, FaDownload, FaTrash } from 'react-icons/fa';
-import { usePickslipContext } from '../../../../../context/sales/PickSlipContext';
-import { useProductContext } from '../../../../../context/production/ProductContext';
-import { useUserAuth } from '../../../../../context/auth/AuthContext';
-import { addPickslipDetails } from '../../../../../api/sales/pickslip';
-import Loader from '../../../../ui/loader/NxtLoader';
-import Card from '../../../../common/Card';
-import Button from '../../../../ui/button/SalesBtn';
-import LiveBarcodeScannerUI from './LiveBarcodeScanner';
-import { getProductionDetailsByIdentifiedStock, ProductionDetailItem } from '../../../../../api/production/production';
-import SubInput from '../../../../form/input/SubInput';
+// import React, { useState, useEffect, useCallback, useRef } from 'react';
+// import { toast, Toaster } from 'sonner';
+// import { AnimatePresence, motion } from "framer-motion";
+// import { FaBarcode, FaTimesCircle, FaPlus, FaCamera, FaSpinner, FaSave, FaInfoCircle, FaKeyboard, FaDownload, FaTrash } from 'react-icons/fa';
+// import { usePickslipContext } from '../../../../../context/sales/PickSlipContext';
+// import { useProductContext } from '../../../../../context/production/ProductContext';
+// import { useUserAuth } from '../../../../../context/auth/AuthContext';
+// import { addPickslipDetails } from '../../../../../api/sales/pickslip';
+// import Loader from '../../../../ui/loader/NxtLoader';
+// import Card from '../../../../common/Card';
+// import Button from '../../../../ui/button/SalesBtn';
+// import LiveBarcodeScannerUI from './LiveBarcodeScanner';
+// import { getProductionDetailsByIdentifiedStock, ProductionDetailItem } from '../../../../../api/production/production';
+// import SubInput from '../../../../form/input/SubInput';
 
-// Define structure for a scanned item to display in the list
+// // Define structure for a scanned item to display in the list
 // interface ScannedItem {
 //   lineNo: number;
 //   productID: string;
@@ -24,8 +24,13 @@ import SubInput from '../../../../form/input/SubInput';
 //   productionDetails: ProductionDetailItem;
 // }
 
-// const PickslipScanningPage: React.FC = () => {
-//   const { selectedPickslipId, clearSelectedPickslipId } = usePickslipContext();
+// // NEW: Define props for PickslipScanningPage
+// interface PickslipScanningPageProps {
+//   onPickslipDetailsAdded: (pickslipId: string) => void;
+// }
+
+// const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipDetailsAdded }) => { // Destructure props
+//   const { selectedPickslipId } = usePickslipContext(); // No longer clear it here
 //   const { selectedProductId, numberOfPacks, clearSelectedProductId, clearNumberOfPacks } = useProductContext();
 //   const { token } = useUserAuth();
 
@@ -33,26 +38,23 @@ import SubInput from '../../../../form/input/SubInput';
 
 //   const [scannedItems, setScannedItems] = useState<ScannedItem[]>([]);
 //   const [currentTotalScannedQuantity, setCurrentTotalScannedQuantity] = useState<number>(0);
-//   const [isScanningActive, setIsScanningActive] = useState(false); // Controls the camera scanner activation
-//   const [showWarningModal, setShowWarningModal] = useState(false);
-//   const [warningMessage, setWarningMessage] = useState('');
+//   const [isScanningActive, setIsScanningActive] = useState(false);
+//   const [_showWarningModal, setShowWarningModal] = useState(false);
+//   const [_warningMessage, setWarningMessage] = useState('');
 //   const [isSubmittingDetails, setIsSubmittingDetails] = useState(false);
-//   const [isBarcodeValidating, setIsBarcodeValidating] = useState(false); // Global loader for any barcode validation
+//   const [isBarcodeValidating, setIsBarcodeValidating] = useState(false);
 //   const [currentScannedProductionDetails, setCurrentScannedProductionDetails] = useState<ProductionDetailItem | null>(null);
-//   const [manualBarcodeInput, setManualBarcodeInput] = useState<string>(''); // State for manual input field
+//   const [manualBarcodeInput, setManualBarcodeInput] = useState<string>('');
 
 //   const BASE_QUANTITY_PER_SCAN = 8.169;
 //   const UOM_STATIC = 'TH';
 
 //   const [initialLoading, setInitialLoading] = useState(true);
   
-//   // Refs for audio feedback
 //   const successAudioRef = useRef<HTMLAudioElement | null>(null);
 //   const errorAudioRef = useRef<HTMLAudioElement | null>(null);
-
 //   const missingDataToastShownRef = useRef(false);
 
-//   // Initialize audio elements on component mount
 //   useEffect(() => {
 //     successAudioRef.current = new Audio('/sounds/success_beep.mp3');
 //     errorAudioRef.current = new Audio('/sounds/error_beep.mp3');
@@ -67,37 +69,28 @@ import SubInput from '../../../../form/input/SubInput';
 //     return () => clearTimeout(timer);
 //   }, []);
 
-//   useEffect(() => { // <--- ADDED THIS ENTIRE useEffect BLOCK
+//   useEffect(() => {
 //     const isPickslipDataMissing = !selectedPickslipId || !selectedProductId || numberOfPacks === null;
-  
+
 //     if (isPickslipDataMissing) {
-//       // Only show toast if it hasn't been shown for this specific condition
 //       if (!missingDataToastShownRef.current) {
-//         toast.info('Pickslip setup incomplete. Please create a new pickslip to start scanning.', {
-//           duration: 90000, // Make it very long or indefinite until dismissed by user action
-//           id: 'missing-pickslip-data-toast', // Use an ID to prevent duplicates
-//           // Optional: Add a close button if you want it to be dismissible by user
-//           // action: {
-//           //   label: 'Dismiss',
-//           //   onClick: () => toast.dismiss('missing-pickslip-data-toast'),
-//           // },
-//         });
-//         missingDataToastShownRef.current = true; // Mark as shown
+//         // toast.info('Pickslip setup incomplete. Please create a new pickslip to start scanning.', {
+//         //   duration: 90000,
+//         //   id: 'missing-pickslip-data-toast',
+//         // });
+//         missingDataToastShownRef.current = true;
 //       }
-//       // Automatically clear context to prepare for new setup
-//       clearSelectedPickslipId();
+//       // Removed clearSelectedPickslipId() here, as it's now handled by parent's resetPickslipFlow
 //       clearSelectedProductId();
 //       clearNumberOfPacks();
-//       // Also ensure camera is off if data is missing
 //       setIsScanningActive(false);
 //     } else {
-//       // If data is now present, dismiss the toast and reset the ref
 //       toast.dismiss('missing-pickslip-data-toast');
 //       missingDataToastShownRef.current = false;
 //     }
-//   }, [selectedPickslipId, selectedProductId, numberOfPacks, clearSelectedPickslipId, clearSelectedProductId, clearNumberOfPacks]);
+//   }, [selectedPickslipId, selectedProductId, numberOfPacks, clearSelectedProductId, clearNumberOfPacks]);
 
-//   // Shared function for barcode validation and adding to list
+
 //   const handleBarcodeValidationAndAddition = useCallback(async (code: string) => {
 //     if (!code) {
 //       setWarningMessage('Barcode cannot be empty.');
@@ -110,7 +103,7 @@ import SubInput from '../../../../form/input/SubInput';
 //     setCurrentScannedProductionDetails(null);
 
 //     if (!selectedProductId || numberOfPacks === null || selectedPickslipId === null) {
-//       setWarningMessage('Missing pickslip setup data (Product ID, Number of Packs, or Pickslip Header ID). Please restart the process.');
+//       setWarningMessage('Missing pickslip setup data. Please complete pickslip creation before scanning.');
 //       setShowWarningModal(true);
 //       errorAudioRef.current?.play();
 //       setIsBarcodeValidating(false);
@@ -187,13 +180,11 @@ import SubInput from '../../../../form/input/SubInput';
 //     }
 //   }, [selectedProductId, numberOfPacks, selectedPickslipId, scannedItems, authHeader]);
 
-//   // Handler for camera scans
 //   const handleCameraScan = useCallback(async (code: string) => {
 //     setIsScanningActive(false);
 //     await handleBarcodeValidationAndAddition(code);
 //   }, [handleBarcodeValidationAndAddition]);
 
-//   // Handler for manual/handheld input
 //   const handleManualInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 //     setManualBarcodeInput(e.target.value);
 //   };
@@ -250,13 +241,17 @@ import SubInput from '../../../../form/input/SubInput';
 //         if (navigator.vibrate) {
 //           navigator.vibrate(100);
 //         }
-//         clearSelectedPickslipId();
-//         clearSelectedProductId();
-//         clearNumberOfPacks();
-//         setScannedItems([]);
+//         // IMPORTANT: DO NOT CLEAR selectedPickslipId here. It's needed for the next stage.
+//         clearSelectedProductId(); // Clear product context specific to this scanning session
+//         clearNumberOfPacks(); // Clear number of packs specific to this scanning session
+//         setScannedItems([]); // Clear scanned items for this session
 //         setCurrentTotalScannedQuantity(0);
 //         setIsScanningActive(false);
 //         setCurrentScannedProductionDetails(null);
+
+//         // NEW: Call the prop to signal completion to the parent
+//         onPickslipDetailsAdded(selectedPickslipId);
+
 //       } else {
 //         const errorMessage = response && response[0]?.errorMessage?.join(', ') || response[0]?.message || 'Failed to add pickslip details.';
 //         toast.error(errorMessage, { duration: 5000 });
@@ -272,20 +267,17 @@ import SubInput from '../../../../form/input/SubInput';
 //     }
 //   };
 
-//   // Function to reset the scanner and scanned items
 //   const resetPickslipScanning = useCallback(() => {
-//     clearSelectedPickslipId();
-//     clearSelectedProductId();
-//     clearNumberOfPacks();
+//     // Only clear states relevant to this component's session
 //     setScannedItems([]);
 //     setCurrentTotalScannedQuantity(0);
-//     setIsScanningActive(false); // Ensure camera is off on reset
+//     setIsScanningActive(false);
 //     setCurrentScannedProductionDetails(null);
 //     setManualBarcodeInput('');
-//     toast.info("Pickslip scanning reset.", { duration: 1500 });
-//   }, [clearSelectedPickslipId, clearSelectedProductId, clearNumberOfPacks]);
+//     // The parent (Pickslip.tsx) will handle clearing selectedPickslipId etc.
+//     toast.info("Current scanning session reset.", { duration: 1500 });
+//   }, []);
 
-//   // Function to export scanned items to CSV
 //   const exportToCSV = useCallback(() => {
 //     if (scannedItems.length === 0) {
 //       toast.error("No items to export.", { duration: 2000 });
@@ -308,7 +300,7 @@ import SubInput from '../../../../form/input/SubInput';
 //     document.body.appendChild(link);
 //     link.click();
 //     document.body.removeChild(link);
-//     URL.revokeObjectURL(url); // Clean up
+//     URL.revokeObjectURL(url);
 //     toast.success("Scanned items exported to CSV!", { duration: 2000 });
 //   }, [scannedItems, selectedPickslipId]);
 
@@ -317,33 +309,13 @@ import SubInput from '../../../../form/input/SubInput';
 //     return <Loader message="Preparing Scanner..." />;
 //   }
 
-//   // if (!selectedPickslipId || !selectedProductId || numberOfPacks === null) {
-//   //   return (
-//   //     <Card className="max-w-2xl mx-auto p-6 text-center text-blue-600 dark:text-blue-400 border-l-4 border-blue-500 dark:border-blue-600"> {/* Changed border color */}
-//   //       <FaInfoCircle className="text-6xl mx-auto mb-4 text-blue-500" /> {/* Changed icon and icon color */}
-//   //       <h2 className="text-2xl font-bold mb-3">Pickslip Setup Required</h2> {/* Changed heading text */}
-//   //       <p>Please navigate to "Create New Pickslip" to begin the scanning process.</p> {/* Changed paragraph text */}
-//   //       <Button onClick={() => {
-//   //         clearSelectedPickslipId();
-//   //         clearSelectedProductId();
-//   //         clearNumberOfPacks();
-//   //       }} className="mt-4">
-//   //         Go Back
-//   //       </Button>
-//   //     </Card>
-//   //   );
-//   // }
 //   const isPickslipDataReady = selectedPickslipId && selectedProductId && numberOfPacks !== null;
 
-//   // const scansRemaining = numberOfPacks - scannedItems.length;
-//   // const canActivateCameraScan = !isBarcodeValidating && !isScanningActive && scannedItems.length < numberOfPacks;
-//   // const isAddDetailsButtonEnabled = scannedItems.length === numberOfPacks && !isSubmittingDetails;
-//   // const showAddDetailsButton = scannedItems.length === numberOfPacks;
-
-//   const scansRemaining = (numberOfPacks ?? 0) - scannedItems.length; // <--- CHANGE IS HERE
+//   const scansRemaining = (numberOfPacks ?? 0) - scannedItems.length;
 //   const canActivateCameraScan = !isBarcodeValidating && !isScanningActive && (numberOfPacks === null || scannedItems.length < numberOfPacks);
 //   const isAddDetailsButtonEnabled = numberOfPacks !== null && scannedItems.length === numberOfPacks && !isSubmittingDetails;
 //   const showAddDetailsButton = numberOfPacks !== null && scannedItems.length === numberOfPacks;
+
 
 //   return (
 //     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 p-6 sm:p-10 transition-colors duration-200">
@@ -388,271 +360,253 @@ import SubInput from '../../../../form/input/SubInput';
 //       </div>
 
 //       {isPickslipDataReady ? (
-//       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-//         {/* Left Column: Scanner Section (Moved to top) */}
-//         <div className="space-y-6">
-//           <Card className="p-6">
-//             <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
-//               <FaCamera className="mr-2 text-purple-500" /> Barcode Scanner
-//             </h3>
-//             {/* Conditional rendering of the camera display area */}
-//             <AnimatePresence mode="wait">
-//               {isScanningActive && ( // Only render if camera is active
-//                 <motion.div
-//                   key="camera-active"
-//                   initial={{ opacity: 0, height: 0 }}
-//                   animate={{ opacity: 1, height: 'auto' }}
-//                   exit={{ opacity: 0, height: 0 }}
-//                   transition={{ duration: 0.3 }}
-//                   className="relative aspect-video rounded-md overflow-hidden shadow-md mb-4 bg-gray-100 dark:bg-gray-900 flex items-center justify-center"
+//         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+//           <div className="space-y-6">
+//             <Card className="p-6">
+//               <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
+//                 <FaCamera className="mr-2 text-purple-500" /> Barcode Scanner
+//               </h3>
+//               <AnimatePresence mode="wait">
+//                 {isScanningActive && (
+//                   <motion.div
+//                     key="camera-active"
+//                     initial={{ opacity: 0, height: 0 }}
+//                     animate={{ opacity: 1, height: 'auto' }}
+//                     exit={{ opacity: 0, height: 0 }}
+//                     transition={{ duration: 0.3 }}
+//                     className="relative aspect-video rounded-md overflow-hidden shadow-md mb-4 bg-gray-100 dark:bg-gray-900 flex items-center justify-center"
+//                   >
+//                     {isBarcodeValidating && (
+//                       <div className="absolute inset-0 z-20 flex items-center justify-center bg-gray-500/80 dark:bg-gray-900/80">
+//                         <Loader message="Validating Barcode..." fullScreen={false} />
+//                       </div>
+//                     )}
+//                     <LiveBarcodeScannerUI
+//                       onScan={handleCameraScan}
+//                       scanActive={isScanningActive}
+//                       onError={(err) => toast.error(`Scanner Error: ${err instanceof Error ? err.message : String(err)}`, { duration: 5000 })}
+//                     />
+//                     <>
+//                       <div className="absolute inset-0 bg-black opacity-10 rounded-md" />
+//                       <div className="absolute top-1/2 left-1/2 w-full h-1 bg-blue-500 animate-scan-line" />
+//                       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 border-2 border-dashed border-blue-300 rounded-md" />
+//                       <p className="absolute bottom-4 left-4 text-white text-sm bg-blue-800 bg-opacity-50 rounded-md py-1 px-2 z-10">
+//                         Point camera at barcode
+//                       </p>
+//                     </>
+//                   </motion.div>
+//                 )}
+//               </AnimatePresence>
+
+//               <div className="flex justify-center mt-4 space-x-2">
+//                 <Button
+//                   onClick={() => setIsScanningActive(true)}
+//                   disabled={!canActivateCameraScan}
+//                   variant="secondary"
+//                   className="w-1/2"
 //                 >
-//                   {/* Loader for barcode validation */}
-//                   {isBarcodeValidating && (
-//                     <div className="absolute inset-0 z-20 flex items-center justify-center bg-gray-500/80 dark:bg-gray-900/80">
-//                       <Loader message="Validating Barcode..." fullScreen={false} />
+//                   <FaBarcode className="mr-2" /> Start Camera Scan
+//                 </Button>
+//                 <Button
+//                   onClick={() => setIsScanningActive(false)}
+//                   disabled={!isScanningActive}
+//                   variant="secondary"
+//                   className="w-1/2"
+//                 >
+//                   <FaTimesCircle className="mr-2" /> Stop Camera Scan
+//                 </Button>
+//               </div>
+
+//               <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+//                 <h4 className="text-lg font-semibold mb-3 text-gray-800 dark:text-white flex items-center">
+//                   <FaKeyboard className="mr-2 text-blue-500" /> Manual/Handheld Scan
+//                 </h4>
+//                 <SubInput
+//                   label="Enter Barcode"
+//                   type="text"
+//                   value={manualBarcodeInput}
+//                   onChange={handleManualInputChange}
+//                   onKeyDown={handleManualInputKeyDown}
+//                   placeholder="Scan or type barcode and press Enter"
+//                   error={isBarcodeValidating ? "Validating..." : undefined}
+//                   disabled={isBarcodeValidating}
+//                   className="w-full"
+//                 />
+//                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+//                   For handheld scanners, place cursor here and scan.
+//                 </p>
+//               </div>
+//             </Card>
+
+//             <Card className="p-6">
+//               <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
+//                 <FaBarcode className="mr-2 text-blue-500" /> Current Pickslip Details
+//               </h3>
+//               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+//                 {/* <div className="flex flex-col">
+//                   <span className="text-gray-500 dark:text-gray-400">Pickslip Header ID:</span>
+//                   <span className="font-medium text-gray-900 dark:text-white break-all">{selectedPickslipId}</span>
+//                 </div> */}
+//                 <div className="flex flex-col">
+//                   <span className="text-gray-500 dark:text-gray-400">Product ID:</span>
+//                   <span className="font-medium text-gray-900 dark:text-white">{selectedProductId}</span>
+//                 </div>
+//                 <div className="flex flex-col">
+//                   <span className="text-gray-500 dark:text-gray-400">Number of Packs (Target):</span>
+//                   <span className="font-medium text-gray-900 dark:text-white">{numberOfPacks}</span>
+//                 </div>
+//                 <div className="flex flex-col">
+//                   <span className="text-gray-500 dark:text-gray-400">Quantity Per Scan:</span>
+//                   <span className="font-medium text-gray-900 dark:text-white">{BASE_QUANTITY_PER_SCAN}</span>
+//                 </div>
+//                 <div className="flex flex-col">
+//                   <span className="text-gray-500 dark:text-gray-400">UOM:</span>
+//                   <span className="font-medium text-gray-900 dark:text-white">{UOM_STATIC}</span>
+//                 </div>
+//                 <div className="flex flex-col">
+//                   <span className="text-gray-500 dark:text-gray-400">Total Scanned Quantity:</span>
+//                   <span className="font-bold text-lg text-blue-600 dark:text-blue-400">{currentTotalScannedQuantity.toFixed(3)}</span>
+//                 </div>
+//               </div>
+//               <div className="mt-6 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700">
+//                 <p className="text-blue-700 dark:text-blue-200 font-medium text-center">
+//                   Scanned: <span className="font-bold">{scannedItems.length}</span> / {numberOfPacks} packs.
+//                   (<span className="font-bold">{scansRemaining}</span> remaining)
+//                 </p>
+//               </div>
+//             </Card>
+
+//             <AnimatePresence mode="wait">
+//               {currentScannedProductionDetails && (
+//                 <motion.div
+//                   key={currentScannedProductionDetails.IdentifiedStockID}
+//                   initial={{ opacity: 0, y: 20 }}
+//                   animate={{ opacity: 1, y: 0 }}
+//                   exit={{ opacity: 0, y: -20 }}
+//                   transition={{ duration: 0.3 }}
+//                 >
+//                   <Card className="p-6 border-l-4 border-green-500 dark:border-green-600">
+//                     <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
+//                       <FaInfoCircle className="mr-2 text-green-500" /> Last Scanned Product Details
+//                     </h3>
+//                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">Identified Stock ID:</span>
+//                         <span className="font-medium text-gray-900 dark:text-white break-all">{currentScannedProductionDetails.IdentifiedStockID}</span>
+//                       </div>
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">Production Date:</span>
+//                         <span className="font-medium text-gray-900 dark:text-white">{new Date(currentScannedProductionDetails.ProductionDate).toLocaleDateString()}</span>
+//                       </div>
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">SAP Product ID:</span>
+//                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.SAPProductID}</span>
+//                       </div>
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">SAP Product Description:</span>
+//                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.SAPProductDescription}</span>
+//                       </div>
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">Is Posted:</span>
+//                         <span className={`font-medium ${currentScannedProductionDetails.IsPosted ? 'text-green-600' : 'text-red-600'}`}>
+//                           {currentScannedProductionDetails.IsPosted ? 'Yes' : 'No'}
+//                         </span>
+//                       </div>
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">Completed Quantity:</span>
+//                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.CompletedQuantity.toFixed(2)}</span>
+//                       </div>
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">UoM Quantity Per Pallet:</span>
+//                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.UoMQuantityPallet.toFixed(2)}</span>
+//                       </div>
+//                       <div className="flex flex-col">
+//                         <span className="text-gray-500 dark:text-gray-400">Quantity Unit Code:</span>
+//                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.QuantityUnitCode || 'N/A'}</span>
+//                       </div>
 //                     </div>
-//                   )}
-//                   {/* LiveBarcodeScannerUI only renders if currentCameraId is available internally */}
-//                   <LiveBarcodeScannerUI
-//                     onScan={handleCameraScan}
-//                     scanActive={isScanningActive}
-//                     onError={(err) => toast.error(`Scanner Error: ${err instanceof Error ? err.message : String(err)}`, { duration: 5000 })}
-//                   />
-//                   {/* Visual Feedback: Scan Line & Overlays */}
-//                   <>
-//                     <div className="absolute inset-0 bg-black opacity-10 rounded-md" />
-//                     <div className="absolute top-1/2 left-1/2 w-full h-1 bg-blue-500 animate-scan-line" /> {/* Animated Scan Line */}
-//                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 border-2 border-dashed border-blue-300 rounded-md" />
-//                     <p className="absolute bottom-4 left-4 text-white text-sm bg-blue-800 bg-opacity-50 rounded-md py-1 px-2 z-10">
-//                       Point camera at barcode
-//                     </p>
-//                   </>
+//                   </Card>
 //                 </motion.div>
 //               )}
 //             </AnimatePresence>
+//           </div>
 
-//             <div className="flex justify-center mt-4 space-x-2">
-//               <Button
-//                 onClick={() => setIsScanningActive(true)}
-//                 disabled={!canActivateCameraScan}
-//                 variant="secondary"
-//                 className="w-1/2"
-//               >
-//                 <FaBarcode className="mr-2" /> Start Camera Scan
-//               </Button>
-//               <Button
-//                 onClick={() => setIsScanningActive(false)}
-//                 disabled={!isScanningActive}
-//                 variant="secondary"
-//                 className="w-1/2"
-//               >
-//                 <FaTimesCircle className="mr-2" /> Stop Camera Scan
-//               </Button>
-//             </div>
-
-//             {/* Manual/Handheld Barcode Input Field */}
-//             <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-//               <h4 className="text-lg font-semibold mb-3 text-gray-800 dark:text-white flex items-center">
-//                 <FaKeyboard className="mr-2 text-blue-500" /> Manual/Handheld Scan
-//               </h4>
-//               <SubInput
-//                 label="Enter Barcode"
-//                 type="text"
-//                 value={manualBarcodeInput}
-//                 onChange={handleManualInputChange}
-//                 onKeyDown={handleManualInputKeyDown}
-//                 placeholder="Scan or type barcode and press Enter"
-//                 error={isBarcodeValidating ? "Validating..." : undefined}
-//                 disabled={isBarcodeValidating}
-//                 className="w-full"
-//               />
-//               <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-//                 For handheld scanners, place cursor here and scan.
-//               </p>
-//             </div>
-//           </Card>
-
-//           {/* Current Pickslip Details Card (Now below scanner) */}
 //           <Card className="p-6">
 //             <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
-//               <FaBarcode className="mr-2 text-blue-500" /> Current Pickslip Details
+//               <FaPlus className="mr-2 text-green-500" /> Scanned Items List ({scannedItems.length})
 //             </h3>
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-//               <div className="flex flex-col">
-//                 <span className="text-gray-500 dark:text-gray-400">Pickslip Header ID:</span>
-//                 <span className="font-medium text-gray-900 dark:text-white break-all">{selectedPickslipId}</span>
+//             {scannedItems.length === 0 ? (
+//               <div className="text-center text-gray-500 dark:text-gray-400 py-10">
+//                 <p>No items scanned yet.</p>
+//                 <p className="text-sm mt-2">Start scanning barcodes or enter manually.</p>
 //               </div>
-//               <div className="flex flex-col">
-//                 <span className="text-gray-500 dark:text-gray-400">Product ID:</span>
-//                 <span className="font-medium text-gray-900 dark:text-white">{selectedProductId}</span>
+//             ) : (
+//               <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+//                 <AnimatePresence>
+//                   {scannedItems.map((item, index) => (
+//                     <motion.div
+//                       key={item.identifiedStockID + item.lineNo}
+//                       initial={{ opacity: 0, y: 20 }}
+//                       animate={{ opacity: 1, y: 0 }}
+//                       exit={{ opacity: 0, x: 50 }}
+//                       transition={{ duration: 0.3, delay: index * 0.05 }}
+//                       className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 flex flex-col sm:flex-row sm:justify-between sm:items-center"
+//                     >
+//                       <div className="flex-grow">
+//                         <p className="text-lg font-semibold text-blue-700 dark:text-blue-300">
+//                           Line No: {item.lineNo}
+//                         </p>
+//                         {/* <p className="text-gray-800 dark:text-gray-100">
+//                           Product ID: <span className="font-medium">{item.productID}</span>
+//                         </p> */}
+//                         <p className="text-gray-600 dark:text-gray-300 text-sm">
+//                           Batch No: <span className="font-mono break-all">{item.identifiedStockID}</span>
+//                         </p>
+//                       </div>
+//                       <div className="mt-2 sm:mt-0 sm:text-right">
+//                         <p className="text-gray-800 dark:text-gray-100">
+//                           Quantity: <span className="font-bold">{item.quantity.toFixed(3)} {item.uom}</span>
+//                         </p>
+//                         <p className="text-gray-500 dark:text-gray-400 text-xs">
+//                           Scanned At: {item.timestamp}
+//                         </p>
+//                         {item.productionDetails && (
+//                           <div className="mt-1 text-xs text-gray-400 dark:text-gray-500">
+//                             <p>Prod. Desc: {item.productionDetails.SAPProductDescription}</p>
+//                             {/* <p>Posted: {item.productionDetails.IsPosted ? 'Yes' : 'No'}</p> */}
+//                           </div>
+//                         )}
+//                       </div>
+//                     </motion.div>
+//                   ))}
+//                 </AnimatePresence>
 //               </div>
-//               <div className="flex flex-col">
-//                 <span className="text-gray-500 dark:text-gray-400">Number of Packs (Target):</span>
-//                 <span className="font-medium text-gray-900 dark:text-white">{numberOfPacks}</span>
-//               </div>
-//               <div className="flex flex-col">
-//                 <span className="text-gray-500 dark:text-gray-400">Quantity Per Scan:</span>
-//                 <span className="font-medium text-gray-900 dark:text-white">{BASE_QUANTITY_PER_SCAN}</span>
-//               </div>
-//               <div className="flex flex-col">
-//                 <span className="text-gray-500 dark:text-gray-400">UOM:</span>
-//                 <span className="font-medium text-gray-900 dark:text-white">{UOM_STATIC}</span>
-//               </div>
-//               <div className="flex flex-col">
-//                 <span className="text-gray-500 dark:text-gray-400">Total Scanned Quantity:</span>
-//                 <span className="font-bold text-lg text-blue-600 dark:text-blue-400">{currentTotalScannedQuantity.toFixed(3)}</span>
-//               </div>
-//             </div>
-//             <div className="mt-6 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-700">
-//               <p className="text-blue-700 dark:text-blue-200 font-medium text-center">
-//                 Scanned: <span className="font-bold">{scannedItems.length}</span> / {numberOfPacks} packs.
-//                 (<span className="font-bold">{scansRemaining}</span> remaining)
-//               </p>
-//             </div>
-//           </Card>
-
-//           {/* New Card: Scanned Product Details (Last validated barcode) */}
-//           <AnimatePresence mode="wait">
-//             {currentScannedProductionDetails && (
-//               <motion.div
-//                 key={currentScannedProductionDetails.IdentifiedStockID}
-//                 initial={{ opacity: 0, y: 20 }}
-//                 animate={{ opacity: 1, y: 0 }}
-//                 exit={{ opacity: 0, y: -20 }}
-//                 transition={{ duration: 0.3 }}
-//               >
-//                 <Card className="p-6 border-l-4 border-green-500 dark:border-green-600">
-//                   <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
-//                     <FaInfoCircle className="mr-2 text-green-500" /> Last Scanned Product Details
-//                   </h3>
-//                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">Identified Stock ID:</span>
-//                       <span className="font-medium text-gray-900 dark:text-white break-all">{currentScannedProductionDetails.IdentifiedStockID}</span>
-//                     </div>
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">Production Date:</span>
-//                       <span className="font-medium text-gray-900 dark:text-white">{new Date(currentScannedProductionDetails.ProductionDate).toLocaleDateString()}</span>
-//                     </div>
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">SAP Product ID:</span>
-//                       <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.SAPProductID}</span>
-//                     </div>
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">SAP Product Description:</span>
-//                       <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.SAPProductDescription}</span>
-//                     </div>
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">Is Posted:</span>
-//                       <span className={`font-medium ${currentScannedProductionDetails.IsPosted ? 'text-green-600' : 'text-red-600'}`}>
-//                         {currentScannedProductionDetails.IsPosted ? 'Yes' : 'No'}
-//                       </span>
-//                     </div>
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">Completed Quantity:</span>
-//                       <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.CompletedQuantity.toFixed(2)}</span>
-//                     </div>
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">UoM Quantity Per Pallet:</span>
-//                       <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.UoMQuantityPallet.toFixed(2)}</span>
-//                     </div>
-//                     <div className="flex flex-col">
-//                       <span className="text-gray-500 dark:text-gray-400">Quantity Unit Code:</span>
-//                       <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.QuantityUnitCode || 'N/A'}</span>
-//                     </div>
-//                   </div>
-//                 </Card>
-//               </motion.div>
 //             )}
-//           </AnimatePresence>
+//             {scannedItems.length > 0 && (
+//               <div className="mt-4 text-center">
+//                 <Button
+//                   onClick={resetPickslipScanning} // Changed to reset current scanning session, not entire flow
+//                   variant="outline"
+//                   size="sm"
+//                   className="text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-600 dark:hover:bg-red-900/30"
+//                   icon={<FaTrash className="mr-1" />}
+//                 >
+//                   Clear Current Scans
+//                 </Button>
+//               </div>
+//             )}
+//           </Card>
 //         </div>
-
-//         {/* Right Column: Scanned Items List */}
-//         <Card className="p-6">
-//           <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-white flex items-center">
-//             <FaPlus className="mr-2 text-green-500" /> Scanned Items List ({scannedItems.length})
-//           </h3>
-//           {scannedItems.length === 0 ? (
-//             <div className="text-center text-gray-500 dark:text-gray-400 py-10">
-//               <p>No items scanned yet.</p>
-//               <p className="text-sm mt-2">Start scanning barcodes or enter manually.</p>
-//             </div>
-//           ) : (
-//             <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-//               <AnimatePresence>
-//                 {scannedItems.map((item, index) => (
-//                   <motion.div
-//                     key={item.identifiedStockID + item.lineNo}
-//                     initial={{ opacity: 0, y: 20 }}
-//                     animate={{ opacity: 1, y: 0 }}
-//                     exit={{ opacity: 0, x: 50 }} // Slide out on removal
-//                     transition={{ duration: 0.3, delay: index * 0.05 }}
-//                     className="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-600 flex flex-col sm:flex-row sm:justify-between sm:items-center"
-//                   >
-//                     <div className="flex-grow">
-//                       <p className="text-lg font-semibold text-blue-700 dark:text-blue-300">
-//                         Line No: {item.lineNo}
-//                       </p>
-//                       {/* <p className="text-gray-800 dark:text-gray-100">
-//                         Product ID: <span className="font-medium">{item.productID}</span>
-//                       </p> */}
-//                       <p className="text-gray-600 dark:text-gray-300 text-sm">
-//                         Batch No: <span className="font-mono break-all">{item.identifiedStockID}</span>
-//                       </p>
-//                     </div>
-//                     <div className="mt-2 sm:mt-0 sm:text-right">
-//                       <p className="text-gray-800 dark:text-gray-100">
-//                         Quantity: <span className="font-bold">{item.quantity.toFixed(3)} {item.uom}</span>
-//                       </p>
-//                       <p className="text-gray-500 dark:text-gray-400 text-xs">
-//                         Scanned At: {item.timestamp}
-//                       </p>
-//                       {item.productionDetails && (
-//                         <div className="mt-1 text-xs text-gray-400 dark:text-gray-500">
-//                           <p>Prod. Desc: {item.productionDetails.SAPProductDescription}</p>
-//                           {/* <p>Posted: {item.productionDetails.IsPosted ? 'Yes' : 'No'}</p> */}
-//                         </div>
-//                       )}
-//                     </div>
-//                   </motion.div>
-//                 ))}
-//               </AnimatePresence>
-//             </div>
-//           )}
-//           {scannedItems.length > 0 && (
-//             <div className="mt-4 text-center">
-//               <Button
-//                 onClick={() => setScannedItems([])}
-//                 variant="outline"
-//                 size="sm"
-//                 className="text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-600 dark:hover:bg-red-900/30"
-//                 icon={<FaTrash className="mr-1" />}
-//               >
-//                 Clear All Scanned Items
-//               </Button>
-//             </div>
-//           )}
-//         </Card>
-//       </div>
-//        ) : (
-//         // NEW: Render this message when pickslip data is missing
-//         <div className="max-w-2xl mx-auto p-6 text-center text-gray-600 dark:text-gray-300"> {/* <--- ADDED THIS BLOCK */}
+//       ) : (
+//         <div className="max-w-2xl mx-auto p-6 text-center text-gray-600 dark:text-gray-300">
 //           <FaInfoCircle className="text-6xl mx-auto mb-4 text-blue-500" />
 //           <h2 className="text-2xl font-bold mb-3">Pickslip Setup Required</h2>
 //           <p>Please navigate to "Create New Pickslip" to begin the scanning process.</p>
-//           {/* No "Go Back" button needed as the toast guides the user and the UI is not blocking */}
 //         </div>
 //       )}
-      
-//       <WarningModal
-//         isOpen={showWarningModal}
-//         onClose={() => setShowWarningModal(false)}
-//         message={warningMessage}
-//         timeout={5000}
-//       />
+
 //       <Toaster position="top-right" richColors />
 
-//       {/* Custom Scrollbar Style */}
 //       <style>{`
 //         .custom-scrollbar::-webkit-scrollbar {
 //           width: 8px;
@@ -678,7 +632,6 @@ import SubInput from '../../../../form/input/SubInput';
 //           background: #777;
 //         }
 
-//         /* Keyframes for scan line animation */
 //         @keyframes scan-line {
 //           0% { top: 0%; }
 //           50% { top: 100%; }
@@ -694,25 +647,52 @@ import SubInput from '../../../../form/input/SubInput';
 // };
 
 
+// export default PickslipScanningPage;
+
+
+
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { toast, Toaster } from 'sonner';
+import { AnimatePresence, motion } from "framer-motion";
+import { FaBarcode, FaTimesCircle, FaPlus, FaCamera, FaSpinner, FaSave, FaInfoCircle, FaKeyboard, FaDownload, FaTrash } from 'react-icons/fa';
+
+// --- Context Imports (Adjust paths if necessary) ---
+
+import { useProductContext } from '../../../../../context/production/ProductContext'; // Your ProductContext
+import { useUserAuth } from '../../../../../context/auth/AuthContext';
+
+// --- API Imports (Adjust paths if necessary) ---
+import { addPickslipDetails } from '../../../../../api/sales/pickslip';
+import { getProductionDetailsByIdentifiedStock, ProductionDetailItem } from '../../../../../api/production/production';
+
+// --- UI Component Imports (Adjust paths if necessary) ---
+import Loader from '../../../../ui/loader/NxtLoader';
+import Card from '../../../../common/Card';
+import Button from '../../../../ui/button/SalesBtn';
+import LiveBarcodeScannerUI from './LiveBarcodeScanner';
+import SubInput from '../../../../form/input/SubInput';
+import { usePickslipContext } from '../../../../../context/sales/PickSlipContext';
+
 // Define structure for a scanned item to display in the list
 interface ScannedItem {
   lineNo: number;
   productID: string;
   identifiedStockID: string; // The barcode
-  quantity: number; // Quantity for this specific line item (8.169)
-  uom: 'EA' | 'TH';
+  quantity: number; // Quantity for this specific line item
+  uom: 'EA' | 'TH' | string; // Allow for string if other UOMs are possible
   timestamp: string; // For display
   productionDetails: ProductionDetailItem;
 }
 
-// NEW: Define props for PickslipScanningPage
+// Define props for PickslipScanningPage
 interface PickslipScanningPageProps {
   onPickslipDetailsAdded: (pickslipId: string) => void;
 }
 
-const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipDetailsAdded }) => { // Destructure props
-  const { selectedPickslipId } = usePickslipContext(); // No longer clear it here
-  const { selectedProductId, numberOfPacks, clearSelectedProductId, clearNumberOfPacks } = useProductContext();
+const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipDetailsAdded }) => {
+  const { selectedPickslipId } = usePickslipContext();
+  // Destructure selectedProductDetails from useProductContext
+  const { selectedProductDetails, numberOfPacks, clearSelectedProductDetails, clearNumberOfPacks } = useProductContext();
   const { token } = useUserAuth();
 
   const authHeader = { Authorization: token ? `Bearer ${token}` : '' };
@@ -727,11 +707,13 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
   const [currentScannedProductionDetails, setCurrentScannedProductionDetails] = useState<ProductionDetailItem | null>(null);
   const [manualBarcodeInput, setManualBarcodeInput] = useState<string>('');
 
-  const BASE_QUANTITY_PER_SCAN = 8.169;
-  const UOM_STATIC = 'TH';
+  // IMPORTANT: These should now come from selectedProductDetails.quantityPerPallet and selectedProductDetails.uom
+  // We'll use default values if context is not yet loaded, but prefer context values.
+  const BASE_QUANTITY_PER_SCAN = selectedProductDetails?.quantityPerPallet || 0; // Use quantityPerPallet from context
+  const UOM_STATIC = selectedProductDetails?.uom || ''; // Use UOM from context
 
   const [initialLoading, setInitialLoading] = useState(true);
-  
+
   const successAudioRef = useRef<HTMLAudioElement | null>(null);
   const errorAudioRef = useRef<HTMLAudioElement | null>(null);
   const missingDataToastShownRef = useRef(false);
@@ -750,26 +732,34 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
     return () => clearTimeout(timer);
   }, []);
 
+  // Update this effect to check for selectedProductDetails instead of selectedProductId
   useEffect(() => {
-    const isPickslipDataMissing = !selectedPickslipId || !selectedProductId || numberOfPacks === null;
+    const isPickslipDataMissing = !selectedPickslipId || !selectedProductDetails || numberOfPacks === null;
 
     if (isPickslipDataMissing) {
       if (!missingDataToastShownRef.current) {
+        // Only show toast if it hasn't been shown yet
         // toast.info('Pickslip setup incomplete. Please create a new pickslip to start scanning.', {
-        //   duration: 90000,
-        //   id: 'missing-pickslip-data-toast',
+        //   duration: 90000, // Long duration to keep it visible
+        //   id: 'missing-pickslip-data-toast', // Unique ID to manage it
         // });
         missingDataToastShownRef.current = true;
       }
-      // Removed clearSelectedPickslipId() here, as it's now handled by parent's resetPickslipFlow
-      clearSelectedProductId();
+      // Ensure product-related context is cleared if header isn't fully set
+      clearSelectedProductDetails(); // Clear selectedProductDetails
       clearNumberOfPacks();
       setIsScanningActive(false);
     } else {
+      // Dismiss the toast if data becomes available
       toast.dismiss('missing-pickslip-data-toast');
       missingDataToastShownRef.current = false;
     }
-  }, [selectedPickslipId, selectedProductId, numberOfPacks, clearSelectedProductId, clearNumberOfPacks]);
+  }, [selectedPickslipId, selectedProductDetails, numberOfPacks, clearSelectedProductDetails, clearNumberOfPacks]);
+
+  // Recalculate total scanned quantity whenever scannedItems or BASE_QUANTITY_PER_SCAN changes
+  useEffect(() => {
+    setCurrentTotalScannedQuantity(parseFloat((scannedItems.length * BASE_QUANTITY_PER_SCAN).toFixed(3)));
+  }, [scannedItems, BASE_QUANTITY_PER_SCAN]);
 
 
   const handleBarcodeValidationAndAddition = useCallback(async (code: string) => {
@@ -783,7 +773,8 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
     setIsBarcodeValidating(true);
     setCurrentScannedProductionDetails(null);
 
-    if (!selectedProductId || numberOfPacks === null || selectedPickslipId === null) {
+    // Ensure all required context data is available
+    if (!selectedProductDetails || numberOfPacks === null || selectedPickslipId === null) {
       setWarningMessage('Missing pickslip setup data. Please complete pickslip creation before scanning.');
       setShowWarningModal(true);
       errorAudioRef.current?.play();
@@ -791,6 +782,7 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
       return;
     }
 
+    // Check against numberOfPacks from context
     if (scannedItems.length >= numberOfPacks) {
       setWarningMessage(`You have already scanned the maximum allowed number of packs (${numberOfPacks}).`);
       setShowWarningModal(true);
@@ -811,13 +803,15 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
 
       const fetchedProductionDetail = productionResponse.data[0];
 
-      if (fetchedProductionDetail.SAPProductID !== selectedProductId) {
-        setWarningMessage(`Scanned product ID "${fetchedProductionDetail.SAPProductID}" does not match the selected product ID for this pickslip "${selectedProductId}".`);
+      // Validate scanned product ID against the one selected in the header
+      if (fetchedProductionDetail.SAPProductID !== selectedProductDetails.productID) {
+        setWarningMessage(`Scanned product ID "${fetchedProductionDetail.SAPProductID}" does not match the selected product ID for this pickslip "${selectedProductDetails.productID}".`);
         setShowWarningModal(true);
         errorAudioRef.current?.play();
         return;
       }
 
+      // Check for duplicate scans within the current session
       if (scannedItems.some(item => item.identifiedStockID === code)) {
         setWarningMessage(`Barcode "${code}" has already been scanned in this session. Duplicate scans are not allowed.`);
         setShowWarningModal(true);
@@ -829,17 +823,17 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
 
       const newScannedItem: ScannedItem = {
         lineNo: (scannedItems.length + 1) * 10,
-        productID: selectedProductId,
+        productID: selectedProductDetails.productID, // Use productID from context
         identifiedStockID: code,
-        quantity: BASE_QUANTITY_PER_SCAN,
-        uom: UOM_STATIC,
+        quantity: selectedProductDetails.quantityPerPallet, // Use quantityPerPallet from context
+        uom: selectedProductDetails.uom, // Use UOM from context
         timestamp: new Date().toLocaleString(),
         productionDetails: fetchedProductionDetail,
       };
 
       setScannedItems((prevItems) => {
         const updatedItems = [...prevItems, newScannedItem];
-        setCurrentTotalScannedQuantity(parseFloat((updatedItems.length * BASE_QUANTITY_PER_SCAN).toFixed(3)));
+        // Total scanned quantity will be updated by the useEffect when scannedItems changes
         return updatedItems;
       });
 
@@ -859,7 +853,7 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
       setIsBarcodeValidating(false);
       setManualBarcodeInput('');
     }
-  }, [selectedProductId, numberOfPacks, selectedPickslipId, scannedItems, authHeader]);
+  }, [selectedProductDetails, numberOfPacks, selectedPickslipId, scannedItems, authHeader, BASE_QUANTITY_PER_SCAN, UOM_STATIC]); // Added dependencies
 
   const handleCameraScan = useCallback(async (code: string) => {
     setIsScanningActive(false);
@@ -891,6 +885,7 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
       errorAudioRef.current?.play();
       return;
     }
+    // Final check for number of packs
     if (numberOfPacks !== null && scannedItems.length !== numberOfPacks) {
       setWarningMessage(`You must scan exactly ${numberOfPacks} items to complete the pickslip. Currently scanned: ${scannedItems.length}.`);
       setShowWarningModal(true);
@@ -903,12 +898,17 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
       const payload = [{
         pickslipHeaderID: selectedPickslipId,
         pickslipDetails: scannedItems.map(item => ({
-          pickslipHeaderID: selectedPickslipId,
+          pickslipHeaderID: selectedPickslipId, // Redundant but good for consistency with your API
           lineNo: item.lineNo,
-          productID: item.productID,
+          productID: item.productID, // This will now correctly come from selectedProductDetails via ScannedItem
           identifiedStockID: item.identifiedStockID,
-          quantity: item.quantity,
-          uom: item.uom,
+          quantity: item.quantity, // This will now correctly come from selectedProductDetails via ScannedItem
+          uom: item.uom, // This will now correctly come from selectedProductDetails via ScannedItem
+          // Add other fields from productionDetails if your API expects them at this level
+          // e.g., location, lotNumber, pickedFromLocation etc.
+          // Example:
+          // lotNumber: item.productionDetails.LotNumber,
+          // pickedFromLocation: item.productionDetails.StorageLocation,
         })),
       }];
 
@@ -922,15 +922,19 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
         if (navigator.vibrate) {
           navigator.vibrate(100);
         }
-        // IMPORTANT: DO NOT CLEAR selectedPickslipId here. It's needed for the next stage.
-        clearSelectedProductId(); // Clear product context specific to this scanning session
-        clearNumberOfPacks(); // Clear number of packs specific to this scanning session
-        setScannedItems([]); // Clear scanned items for this session
+
+        // Clear component-specific states after successful submission
+        setScannedItems([]);
         setCurrentTotalScannedQuantity(0);
         setIsScanningActive(false);
         setCurrentScannedProductionDetails(null);
+        setManualBarcodeInput('');
 
-        // NEW: Call the prop to signal completion to the parent
+        // Clear product-specific context for the next pickslip
+        clearSelectedProductDetails();
+        clearNumberOfPacks();
+
+        // Call the prop to signal completion to the parent
         onPickslipDetailsAdded(selectedPickslipId);
 
       } else {
@@ -955,7 +959,6 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
     setIsScanningActive(false);
     setCurrentScannedProductionDetails(null);
     setManualBarcodeInput('');
-    // The parent (Pickslip.tsx) will handle clearing selectedPickslipId etc.
     toast.info("Current scanning session reset.", { duration: 1500 });
   }, []);
 
@@ -968,7 +971,7 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
     const headers = ["Line No", "Product ID", "Identified Stock ID", "Quantity", "UOM", "Timestamp", "SAP Product Description", "Is Posted"];
     const csvContent = [
       headers.join(","),
-      ...scannedItems.map(item => 
+      ...scannedItems.map(item =>
         `${item.lineNo},${item.productID},${item.identifiedStockID},${item.quantity.toFixed(3)},${item.uom},"${item.timestamp}","${item.productionDetails?.SAPProductDescription || 'N/A'}",${item.productionDetails?.IsPosted ? 'Yes' : 'No'}`
       )
     ].join("\n");
@@ -977,7 +980,7 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `pickslip_${selectedPickslipId}_scans_${new Date().toISOString().slice(0,10)}.csv`);
+    link.setAttribute('download', `pickslip_${selectedPickslipId}_scans_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -990,7 +993,8 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
     return <Loader message="Preparing Scanner..." />;
   }
 
-  const isPickslipDataReady = selectedPickslipId && selectedProductId && numberOfPacks !== null;
+  // Check for the presence of selectedProductDetails instead of just selectedProductId
+  const isPickslipDataReady = selectedPickslipId && selectedProductDetails && numberOfPacks !== null;
 
   const scansRemaining = (numberOfPacks ?? 0) - scannedItems.length;
   const canActivateCameraScan = !isBarcodeValidating && !isScanningActive && (numberOfPacks === null || scannedItems.length < numberOfPacks);
@@ -1124,26 +1128,26 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
                 <FaBarcode className="mr-2 text-blue-500" /> Current Pickslip Details
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                {/* <div className="flex flex-col">
-                  <span className="text-gray-500 dark:text-gray-400">Pickslip Header ID:</span>
-                  <span className="font-medium text-gray-900 dark:text-white break-all">{selectedPickslipId}</span>
-                </div> */}
                 <div className="flex flex-col">
                   <span className="text-gray-500 dark:text-gray-400">Product ID:</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{selectedProductId}</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{selectedProductDetails?.productID || 'N/A'}</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-gray-500 dark:text-gray-400">Product Description:</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{selectedProductDetails?.productDescription || 'N/A'}</span>
                 </div>
                 <div className="flex flex-col">
                   <span className="text-gray-500 dark:text-gray-400">Number of Packs (Target):</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{numberOfPacks}</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{numberOfPacks || 'N/A'}</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-gray-500 dark:text-gray-400">Quantity Per Scan:</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{BASE_QUANTITY_PER_SCAN}</span>
+                  <span className="text-gray-500 dark:text-gray-400">Quantity Per Pallet :</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{selectedProductDetails?.quantityPerPallet !== undefined ? selectedProductDetails.quantityPerPallet.toFixed(3) : 'N/A'}</span>
                 </div>
-                <div className="flex flex-col">
-                  <span className="text-gray-500 dark:text-gray-400">UOM:</span>
-                  <span className="font-medium text-gray-900 dark:text-white">{UOM_STATIC}</span>
-                </div>
+                {/* <div className="flex flex-col">
+                  <span className="text-gray-500 dark:text-gray-400">UOM (from header):</span>
+                  <span className="font-medium text-gray-900 dark:text-white">{selectedProductDetails?.uom || 'N/A'}</span>
+                </div> */}
                 <div className="flex flex-col">
                   <span className="text-gray-500 dark:text-gray-400">Total Scanned Quantity:</span>
                   <span className="font-bold text-lg text-blue-600 dark:text-blue-400">{currentTotalScannedQuantity.toFixed(3)}</span>
@@ -1197,14 +1201,14 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
                         <span className="text-gray-500 dark:text-gray-400">Completed Quantity:</span>
                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.CompletedQuantity.toFixed(2)}</span>
                       </div>
-                      <div className="flex flex-col">
+                      {/* <div className="flex flex-col">
                         <span className="text-gray-500 dark:text-gray-400">UoM Quantity Per Pallet:</span>
                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.UoMQuantityPallet.toFixed(2)}</span>
-                      </div>
-                      <div className="flex flex-col">
+                      </div> */}
+                      {/* <div className="flex flex-col">
                         <span className="text-gray-500 dark:text-gray-400">Quantity Unit Code:</span>
                         <span className="font-medium text-gray-900 dark:text-white">{currentScannedProductionDetails.QuantityUnitCode || 'N/A'}</span>
-                      </div>
+                      </div> */}
                     </div>
                   </Card>
                 </motion.div>
@@ -1237,16 +1241,15 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
                         <p className="text-lg font-semibold text-blue-700 dark:text-blue-300">
                           Line No: {item.lineNo}
                         </p>
-                        {/* <p className="text-gray-800 dark:text-gray-100">
-                          Product ID: <span className="font-medium">{item.productID}</span>
-                        </p> */}
                         <p className="text-gray-600 dark:text-gray-300 text-sm">
                           Batch No: <span className="font-mono break-all">{item.identifiedStockID}</span>
                         </p>
                       </div>
                       <div className="mt-2 sm:mt-0 sm:text-right">
                         <p className="text-gray-800 dark:text-gray-100">
-                          Quantity: <span className="font-bold">{item.quantity.toFixed(3)} {item.uom}</span>
+                          Quantity: <span className="font-bold">{item.quantity.toFixed(3)} 
+                            {/* {item.uom} */}
+                            </span>
                         </p>
                         <p className="text-gray-500 dark:text-gray-400 text-xs">
                           Scanned At: {item.timestamp}
@@ -1254,7 +1257,6 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
                         {item.productionDetails && (
                           <div className="mt-1 text-xs text-gray-400 dark:text-gray-500">
                             <p>Prod. Desc: {item.productionDetails.SAPProductDescription}</p>
-                            {/* <p>Posted: {item.productionDetails.IsPosted ? 'Yes' : 'No'}</p> */}
                           </div>
                         )}
                       </div>
@@ -1266,7 +1268,7 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
             {scannedItems.length > 0 && (
               <div className="mt-4 text-center">
                 <Button
-                  onClick={resetPickslipScanning} // Changed to reset current scanning session, not entire flow
+                  onClick={resetPickslipScanning}
                   variant="outline"
                   size="sm"
                   className="text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-600 dark:hover:bg-red-900/30"
@@ -1327,6 +1329,4 @@ const PickslipScanningPage: React.FC<PickslipScanningPageProps> = ({ onPickslipD
   );
 };
 
-
 export default PickslipScanningPage;
-

@@ -7,7 +7,7 @@ import { EyeIcon, EyeCloseIcon } from "../../icons";
 import Checkbox from "../form/input/Checkbox";
 // import WyzeLogo from "/images/logo/wyze.png";
 
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../hooks/auth/useAuth";
 import { LoginRequest } from "../../types/authTypes";
 import Alert, { AlertProps } from "../ui/alert/Alert";
 import { toast, Toaster } from "sonner";

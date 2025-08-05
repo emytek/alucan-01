@@ -29,7 +29,7 @@ import Alert, { AlertProps } from "../../../ui/alert/Alert";
 import { motion, AnimatePresence } from "framer-motion";
 import axiosInstance from "../../../../api/axiosInstance";
 import { FiPlus } from "react-icons/fi";
-import { useOrderNumber } from "../../../../hooks/useOrderNumber";
+
 import { useUserAuth } from "../../../../context/auth/AuthContext";
 import {
   ConfirmationApprovalModal,
@@ -50,8 +50,7 @@ import {
 import "react-date-range/dist/styles.css"; // main style file
 import "react-date-range/dist/theme/default.css"; // theme css file
 import { format, parseISO } from "date-fns";
-import { useAuth } from "../../../../hooks/useAuth";
-import { isOrderFinalized } from "../../../../hooks/finishedState";
+
 import Loader from "../../../ui/loader/Loader";
 import { getProductionOrderStatus } from "../../../../utils/productionStatus";
 import DynamicProductionButton from "../../../ui/button/DynamicBtn";
@@ -62,6 +61,9 @@ import {
   ProductionOrder,
   ProductionOrderProps,
 } from "../../../../types/production/productionTypes";
+import { useAuth } from "../../../../hooks/auth/useAuth";
+import { isOrderFinalized } from "../../../../hooks/production/finishedState";
+import { useOrderNumber } from "../../../../hooks/production/useOrderNumber";
 
 // Context for SAP data
 interface SAPDataContextType {
@@ -454,6 +456,7 @@ const ProductionOrderPage: React.FC<ProductionOrderProps> = ({ onPrint }) => {
             ProductionDate: response.data.jToken.ProductionDate || "",
             UoMQuantityPallet: response.data.jToken.UoMQuantityPallet,
             QuantityUnitCode: response.data.jToken.QuantityUnitCode,
+            QuantityUnitCodeText: response.data.jToken.QuantityUnitCodeText,
             isFinished: response.data.jToken.isFinished,
             isApproved: response.data.jToken.isApproved,
             IsPosted: response.data.jToken.IsPosted,
@@ -481,6 +484,7 @@ const ProductionOrderPage: React.FC<ProductionOrderProps> = ({ onPrint }) => {
             ProductionDate: response.data.jToken.ProductionDate || "",
             UoMQuantityPallet: response.data.jToken.UoMQuantityPallet,
             QuantityUnitCode: response.data.jToken.QuantityUnitCode,
+            QuantityUnitCodeText: response.data.jToken.QuantityUnitCodeText,
             isFinished: response.data.jToken.isFinished,
             isApproved: response.data.jToken.isApproved,
             IsPosted: response.data.jToken.IsPosted,
@@ -2097,17 +2101,16 @@ const ProductionOrderPage: React.FC<ProductionOrderProps> = ({ onPrint }) => {
                               isCompletedQuantityField: true,
                             },
                             {
-                              label: "Unit of Quantity Pallet",
+                              label: "Unit of Quantity Per Pallet",
                               value: order.UoMQuantityPallet,
                             },
                             {
                               label: "Quantity Unit Code",
                               value:
-                                order.QuantityUnitCode === "MIL"
-                                  ? "1000 (Thousand)"
-                                  : order.QuantityUnitCode === "EA"
-                                  ? "Each (ea)"
-                                  : "N/A",
+                                order.QuantityUnitCode 
+                                === "MIL"
+                                  ? "th"
+                                  :  "",
                             },
                           ].map((field, idx) => {
                             // Determine the color for Completed Quantity based on its value

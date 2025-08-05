@@ -1,7 +1,6 @@
 // components/production/ProductionPage.tsx
 import React, { useState } from "react";
 import {
-  FiGrid,
   FiList,
   FiActivity,
   FiPackage,
@@ -9,7 +8,7 @@ import {
   FiBarChart2,
 } from "react-icons/fi";
 // Assuming these paths are correct relative to your project structure
-import ProductionAnalytics from "../../components/operations/ProductionMetrics/tabs/ProductionAnalytics";
+
 
 import ProductionDisplayView from "../../components/operations/ProductionMetrics/tabs/ProductionDisplayView";
 import ProductionOrderReports from "../../components/operations/ProductionMetrics/reports/ProductionOrderList";
@@ -28,12 +27,12 @@ interface Tab {
 }
 
 const productionTabs: Tab[] = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    icon: FiGrid,
-    content: ProductionAnalytics,
-  },
+  // {
+  //   id: "dashboard",
+  //   label: "Dashboard",
+  //   icon: FiGrid,
+  //   content: ProductionAnalytics,
+  // },
   {
     id: "analytics",
     label: "Reporting & Analytics",
